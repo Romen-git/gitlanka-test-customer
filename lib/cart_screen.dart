@@ -1,7 +1,9 @@
 // lib/cart_screen.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'api_service.dart';
+import 'cart_provider.dart';
 import 'cart_item.dart';
 
 class CartScreen extends StatefulWidget {
@@ -58,13 +60,13 @@ class _CartScreenState extends State<CartScreen> {
                   title: Text(cartItem.productName),
                   subtitle: Text('Quantity: ${cartItem.quantity} - \$${(cartItem.price * cartItem.quantity).toStringAsFixed(2)}'),
                   trailing: IconButton(
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: () {
+                    icon: const Icon(Icons.remove_circle_outline), // Mark onPressed as async
+                    onPressed: () async {
                       // TODO: Implement remove from cart functionality
                       print('Remove ${cartItem.productName} from cart');
                       try {
                          final apiService = ApiService();
-                         // Assuming removing 1 quantity at a time
+                         // Assuming removing 1 quantity at a time 
                         await apiService.removeProductFromCart(cartItem.productId, 1);
 
                         // If API call is successful, update the cart state in CartProvider

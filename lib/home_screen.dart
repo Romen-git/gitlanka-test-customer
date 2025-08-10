@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'api_service.dart';
 import 'product.dart';
 
+import 'cart_provider.dart'; // Import CartProvider
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -91,14 +92,15 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<List<Product>> _fetchProducts() async {
     try {
       final apiService = ApiService();
-      final productData = await apiService.fetchProducts();
-      return productData.map((json) => Product.fromJson(json)).toList();
+      final productData = await apiService.fetchProducts(); // This should return Future<List<dynamic>>
+ return productData.map((json) => Product.fromJson(json)).toList(); // Map dynamic list to Product list
     } catch (e) {
-      // Handle error
+      // Handle network or other errors
       print('Error fetching products: $e');
       rethrow; // Re-throw the exception to be caught by FutureBuilder
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -113,17 +115,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   IconButton(
                     icon: const Icon(Icons.shopping_cart),
                     onPressed: () {
-                      context.go('/cart');
-                    },
-
-                    tooltip: 'My Cart',
+                      context.go('/cart');}
                   ),
-            },
                   if (cartProvider.cartItemCount > 0) // Display count if greater than 0
                     Positioned(
                       right: 5,
                       top: 5,
                       child: Container(
+
                         padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
                           color: Colors.red,
@@ -148,22 +147,23 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
           IconButton(
-            icon = const Icon(Icons.logout),
-            onPressed = () async {
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
               print('Customer Logout');
               await ApiService().clearAuthToken();
-              // TODO: Clear cart state on logout
+              // Clear cart state on logout
+              // ignore: use_build_context_synchronously
               Provider.of<CartProvider>(context, listen: false).clearCart(); // Clear cart in provider
               context.go('/');
             },
-            tooltip = 'Logout',
+            tooltip: 'Logout',
           ),
         ],
       ),
       body: FutureBuilder<List<Product>>(
-        future = _productsFuture,
-        builder = (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+        future: _productsFuture,
+ builder: (context, snapshot) {
+ if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
@@ -179,7 +179,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0), // Add margin
                   elevation: 2.0, // Add elevation
                   child: ListTile(
-                    leading: Image.network(product.imageUrl, width: 50, height: 50, fit: BoxFit.cover),
+                    leading: Image.network(
+                      product.image != null && product.image.isNotEmpty
+                          ? '${ApiService().baseUrl}/storage/${product.image}'
+                          : 'https://via.placeholder.com/50x50', // Placeholder image URL
+                      width: 50, height: 50, fit: BoxFit.cover),
                     title: Text(product.name),
                     subtitle: Text('\$${product.price.toStringAsFixed(2)}'),
                     trailing: IconButton(

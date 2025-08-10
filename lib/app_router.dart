@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'login_screen.dart';
 import 'registration_screen.dart';
 import 'home_screen.dart';
+import 'product_detail_screen.dart'; // Import the actual product detail screen
 import 'cart_screen.dart'; // Import cart_screen
 import 'api_service.dart'; // Import api_service
 
@@ -29,6 +30,15 @@ final GoRouter appRouter = GoRouter(
             // Protect home route: redirect to login if no token
             return ApiService().authToken != null ? const HomeScreen() : const LoginScreen();
           },
+          routes: <RouteBase>[
+             GoRoute(
+              path: 'product/:id', // Route for product details
+              builder: (BuildContext context, GoRouterState state) {
+                final String productId = state.pathParameters['id']!;
+                return ProductDetailScreen(productId: int.parse(productId)); // Pass product ID to detail screen and parse as int
+              },
+            ),
+          ],
         ),
         GoRoute(
           path: 'cart', // Add route for cart screen

@@ -24,45 +24,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _login() {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true; // Set loading to true
-      });
-      // Process login
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Processing Login')),
-      );
-
-      try {
-        final apiService = ApiService();
-        final loginData = {
-          'email': _emailController.text,
-          'password': _passwordController.text,
-        };
-        final response = await apiService.loginCustomer(loginData);
-
-        // Handle successful login
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Login Successful!')),
-        );
-        // TODO: Store the authentication token and navigate to the home page
-        print('Authentication Token: ${response[\'token\']}');
-        // Assuming you have a home route like '/home'
-        context.go('/home'); // Navigate to home screen
-      } catch (e) {
-        // Handle login errors
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Login Failed: ${e.toString()}')),
-        );
-      } finally {
-        setState(() {
-          _isLoading = false; // Set loading to false
-        });
-      }
-    }
-  }
-
   void _login() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
@@ -95,7 +56,6 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -108,9 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Form(
             key: _formKey,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                TextFormField(
                 CustomTextFormField(
                   controller: _emailController,
                   labelText: 'Email',
@@ -150,8 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16.0),
                 TextButton(
                   onPressed: _isLoading ? null : () { // Disable button when loading
-                    // TODO: Navigate to registration screen
-                    print('Navigate to Registration Screen');
+                    context.go('/register'); // Navigate to registration screen
                   },
                   child: const Text('Don\'t have an account? Register here.'),
                 ),
